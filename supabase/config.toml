@@ -1,0 +1,2 @@
+[functions.sign-in]
+verify_jwt = false

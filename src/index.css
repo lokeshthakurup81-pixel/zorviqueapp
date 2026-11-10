@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ink-950 text-ink-100 antialiased;
+    background-image:
+      radial-gradient(900px circle at 8% -10%, rgba(178, 107, 255, 0.14), transparent 60%),
+      radial-gradient(800px circle at 102% 0%, rgba(23, 195, 255, 0.1), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-neon-purple/40 text-white;
+  }
+}
+
+@layer components {
+  .field-input {
+    @apply w-full rounded-xl border border-white/10 bg-ink-850 px-4 py-3 text-sm text-ink-100 placeholder:text-ink-500 outline-none transition duration-200;
+  }
+
+  .field-input:hover {
+    @apply border-white/20;
+  }
+
+  .field-input:focus {
+    @apply border-neon-purple/70 ring-2 ring-neon-purple/25;
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/10 bg-ink-900/70 shadow-xl shadow-black/40 backdrop-blur-xl;
+  }
+}
