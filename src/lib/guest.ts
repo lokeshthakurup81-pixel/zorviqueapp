@@ -10,6 +10,7 @@ export const GUEST_PROFILE: Profile = {
   bio: '',
   website: '',
   avatar_url: null,
+  is_verified: false,
   created_at: '',
   notify_follows: false,
   notify_likes: false,

@@ -6,6 +6,7 @@ export type Profile = {
   bio: string;
   website: string;
   avatar_url: string | null;
+  is_verified: boolean;
   created_at: string;
   notify_follows: boolean;
   notify_likes: boolean;

@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { isGuestId } from '@/lib/guest';
 import type { Profile, PublicProfile, SocialCounts } from '@/lib/types';
 
-export const PUBLIC_PROFILE_COLUMNS = 'id, username, zorvique_id, full_name, bio, website, avatar_url, created_at';
+export const PUBLIC_PROFILE_COLUMNS = 'id, username, zorvique_id, full_name, bio, website, avatar_url, is_verified, created_at';
 
 export const PROFILE_COLUMNS = `${PUBLIC_PROFILE_COLUMNS}, notify_follows, notify_likes, notify_comments`;
 
