@@ -1,8 +1,10 @@
 import AppShell from '@/components/AppShell';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import LoadingScreen from '@/components/LoadingScreen';
 import Redirect from '@/components/Redirect';
 import SetupRequired from '@/components/SetupRequired';
 import AuthProvider from '@/contexts/AuthProvider';
+import AudioProvider from '@/contexts/AudioProvider';
 import { useAuth } from '@/contexts/auth-context';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useLocation } from '@/lib/navigation';
@@ -40,7 +42,12 @@ function isSettingsSection(value: string): value is SettingsSection {
 
 function renderPage(pathname: string, viewer: Profile) {
   if (pathname === '/home') return <HomePage viewer={viewer} />;
-  if (pathname === '/reels') return <ReelsPage viewer={viewer} />;
+  if (pathname === '/reels')
+    return (
+      <ErrorBoundary>
+        <ReelsPage viewer={viewer} />
+      </ErrorBoundary>
+    );
   if (pathname === '/search') return <SearchPage viewer={viewer} />;
   if (pathname === '/chat') return <ChatPage viewer={viewer} conversationId={null} />;
   if (pathname === '/notifications') return <NotificationsPage viewer={viewer} />;
@@ -116,8 +123,10 @@ export default function App() {
   if (!isSupabaseConfigured) return <SetupRequired />;
 
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <AudioProvider>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </AudioProvider>
   );
 }
