@@ -1,6 +1,7 @@
-import { CalendarDays, Globe, Pencil, Settings } from 'lucide-react';
+import { BarChart3, CalendarDays, Globe, Pencil, Settings } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import Link from '@/components/Link';
+import { navigate } from '@/lib/navigation';
 import { formatJoinDate, formatWebsite } from '@/lib/format';
 import type { PublicProfile, SocialCounts } from '@/lib/types';
 import FollowButton from '@/components/profile/FollowButton';
@@ -86,6 +87,30 @@ export default function ProfileHeader({ profile, counts, viewerId, isFollowing, 
           <Stat label="Followers" value={counts.followers} to={`/u/${profile.username}/followers`} />
           <Stat label="Following" value={counts.following} to={`/u/${profile.username}/following`} />
         </dl>
+
+        {isOwn && (
+          <button
+            type="button"
+            onClick={() => navigate(`/u/${profile.username}/dashboard`)}
+            className="group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-neon-purple via-[#8b5cf6] to-neon-blue p-[1.5px] text-left shadow-lg shadow-neon-purple/25 transition duration-200 hover:shadow-neon-purple/50 active:scale-[0.99]"
+          >
+            <span className="flex w-full items-center justify-between gap-3 rounded-[calc(1rem-1px)] bg-ink-900/85 px-5 py-4 backdrop-blur transition duration-300 group-hover:bg-ink-900/60">
+              <span className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-neon-purple to-neon-blue text-ink-950">
+                  <BarChart3 className="h-5 w-5" aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-white">Creator Dashboard</span>
+                  <span className="block text-xs text-ink-300">Views, likes and engagement insights</span>
+                </span>
+              </span>
+              <span
+                className="h-2 w-2 rounded-full bg-neon-blue shadow-[0_0_10px_rgba(23,195,255,0.9)] transition duration-300 group-hover:scale-125"
+                aria-hidden
+              />
+            </span>
+          </button>
+        )}
       </div>
     </section>
   );

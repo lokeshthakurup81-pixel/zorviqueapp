@@ -13,6 +13,7 @@ import type { Profile } from '@/lib/types';
 import type { ConnectionTab } from '@/lib/api/connections';
 import ChatPage from '@/pages/ChatPage';
 import ConnectionsPage from '@/pages/ConnectionsPage';
+import CreatorDashboardPage from '@/pages/CreatorDashboardPage';
 import EditProfilePage from '@/pages/EditProfilePage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import HomePage from '@/pages/HomePage';
@@ -34,7 +35,7 @@ const AUTH_PAGES = ['/login', '/signup', '/verify-email', '/forgot-password'];
 const PROTECTED_PATHS = /^\/(chat|chat\/[0-9a-f-]{36}|notifications|profile\/edit)$/;
 
 const PUBLIC_BROWSABLE_PATHS =
-  /^\/(home|reels|search|u\/[a-z0-9_]+(\/(followers|following))?)$/;
+  /^\/(home|reels|search|u\/[a-z0-9_]+(\/(followers|following|dashboard))?)$/;
 
 function isSettingsSection(value: string): value is SettingsSection {
   return (SETTINGS_SECTIONS as readonly string[]).includes(value);
@@ -75,6 +76,10 @@ function renderPage(pathname: string, viewer: Profile) {
 
   const profileMatch = /^\/u\/([a-z0-9_]+)$/.exec(pathname);
   if (profileMatch) return <PublicProfilePage username={profileMatch[1]} viewer={viewer} />;
+
+  const dashboardMatch = /^\/u\/([a-z0-9_]+)\/dashboard$/.exec(pathname);
+  if (dashboardMatch) return <CreatorDashboardPage username={dashboardMatch[1]} />;
+
   return <NotFoundPage />;
 }
 
