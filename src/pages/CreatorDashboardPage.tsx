@@ -1,4 +1,4 @@
-import { ArrowLeft, BadgeCheck, BarChart3, Crown, Settings, Zap } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, BarChart3, Crown, Eye, IndianRupee, Settings, ShieldCheck, TrendingDown, TrendingUp, Users, Zap, type LucideIcon } from 'lucide-react';
 import Alert from '@/components/Alert';
 import Avatar from '@/components/Avatar';
 import Button from '@/components/Button';
@@ -48,8 +48,7 @@ export default function CreatorDashboardPage({ username }: CreatorDashboardPageP
 
   const profile = page.data?.profile ?? null;
   const posts = page.data?.stats.posts ?? [];
-  const followerCount = page.data?.stats.followerCount ?? 0;
-  const totalViews = posts.reduce((sum, post) => sum + post.view_count, 0);
+  const stats = page.data?.stats;
   const totalLikes = posts.reduce((sum, post) => sum + post.like_count, 0);
   const totalComments = posts.reduce((sum, post) => sum + post.comment_count, 0);
   const topPosts = [...posts].sort((a, b) => b.view_count - a.view_count).slice(0, 5);
@@ -134,10 +133,38 @@ export default function CreatorDashboardPage({ username }: CreatorDashboardPageP
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <StatCard Icon={BarChart3} label="Followers" value={followerCount} accent="text-neon-purple" />
-        <StatCard Icon={BarChart3} label="Total views" value={totalViews} accent="text-neon-blue" />
-        <StatCard Icon={BarChart3} label="Likes" value={totalLikes} accent="text-rose-400" />
-        <StatCard Icon={BarChart3} label="Comments" value={totalComments} accent="text-emerald-400" />
+        <AnalyticsCard
+          Icon={Eye}
+          iconColor="text-neon-blue"
+          label="Total views"
+          value={(stats?.totalViews ?? 0).toLocaleString()}
+          hint="All video views"
+          growthPct={stats?.viewsGrowthPct ?? null}
+        />
+        <AnalyticsCard
+          Icon={ShieldCheck}
+          iconColor="text-emerald-400"
+          label="Valid views"
+          value={(stats?.validViews ?? 0).toLocaleString()}
+          hint="Monetization-eligible"
+          growthPct={null}
+        />
+        <AnalyticsCard
+          Icon={IndianRupee}
+          iconColor="text-amber-400"
+          label="Total earnings"
+          value={`₹${(stats?.approvedEarningsInr ?? 0).toLocaleString('en-IN')}`}
+          hint="Approved earnings"
+          growthPct={stats?.earningsGrowthPct ?? null}
+        />
+        <AnalyticsCard
+          Icon={Users}
+          iconColor="text-neon-purple"
+          label="Followers"
+          value={(stats?.followerCount ?? 0).toLocaleString()}
+          hint="Current followers"
+          growthPct={stats?.followersGrowthPct ?? null}
+        />
       </section>
 
       <section className="space-y-3">
@@ -154,13 +181,41 @@ export default function CreatorDashboardPage({ username }: CreatorDashboardPageP
   );
 }
 
-function StatCard({ Icon, label, value, accent }: { Icon: typeof BarChart3; label: string; value: number; accent: string }) {
+function AnalyticsCard({
+  Icon,
+  iconColor,
+  label,
+  value,
+  hint,
+  growthPct,
+}: {
+  Icon: LucideIcon;
+  iconColor: string;
+  label: string;
+  value: string;
+  hint: string;
+  growthPct: number | null;
+}) {
+  const up = (growthPct ?? 0) >= 0;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-neon-purple/20 bg-ink-900/80 p-4 transition duration-200 hover:border-neon-purple/50 hover:shadow-[0_0_24px_rgba(178,107,255,0.2)]">
       <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-neon-purple/10 blur-2xl" aria-hidden />
-      <Icon className={`h-5 w-5 ${accent} drop-shadow-[0_0_8px_currentColor]`} aria-hidden />
+      <div className="flex items-start justify-between gap-2">
+        <Icon className={`h-5 w-5 shrink-0 ${iconColor} drop-shadow-[0_0_8px_currentColor]`} aria-hidden />
+        {growthPct !== null && (
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+              up ? 'bg-emerald-400/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300'
+            }`}
+          >
+            {up ? <TrendingUp className="h-3 w-3" aria-hidden /> : <TrendingDown className="h-3 w-3" aria-hidden />}
+            {Math.abs(growthPct).toFixed(1)}%
+          </span>
+        )}
+      </div>
       <p className="mt-2 text-xs uppercase tracking-wider text-ink-400">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums text-white">{value.toLocaleString()}</p>
+      <p className="mt-1 text-xl font-semibold tabular-nums text-white">{value}</p>
+      <p className="mt-0.5 text-[11px] text-ink-500">{hint}</p>
     </div>
   );
 }
