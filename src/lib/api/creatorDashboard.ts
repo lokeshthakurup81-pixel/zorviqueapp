@@ -86,6 +86,8 @@ export async function fetchCreatorStats(userId: string): Promise<CreatorStats> {
     };
   });
 
+  const earningsRows = (approvedEarnings.data ?? []) as { amount_inr: string; created_at: string }[];
+  const monthStart = monthStartIso();
   const approvedEarningsInr = earningsRows.reduce((sum, row) => sum + Number(row.amount_inr), 0);
   const earningsThisMonth = earningsRows
     .filter((row) => row.created_at >= monthStart)
