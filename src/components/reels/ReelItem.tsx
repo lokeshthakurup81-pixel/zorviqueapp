@@ -166,7 +166,7 @@ export default function ReelItem(props: ReelItemProps) {
   async function handleCopyLink() {
     setActionError(null);
     try {
-      await navigator.clipboard.writeText(reelLink());
+      await navigator.clipboard.writeText(reelLink(reel.id));
       setMenuOpen(false);
     } catch (err) {
       setActionError(getErrorMessage(err, "Couldn't copy the link. Please try again."));
@@ -320,6 +320,6 @@ export default function ReelItem(props: ReelItemProps) {
   );
 }
 
-function reelLink(): string {
-  return `${window.location.origin}/reels`;
+function reelLink(reelId: string): string {
+  return `${window.location.origin}/reels?reel=${reelId}`;
 }
