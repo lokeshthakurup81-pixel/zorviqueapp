@@ -4,7 +4,8 @@
 
 - ZORVIQUE: mobile-style social app with sections Home, Chat, Profile, Reels, Search.
 - Reels = vertical short-video feed; other sections are conventional social surfaces.
-- Creator Dashboard: new page for logged-in users to view personal analytics (followers, posts, reels, views, likes, comments, engagement rate, top posts). Not shown on other users' profiles.
+- Creator Dashboard: owner-only analytics page (followers, posts, reels, views, likes, comments, engagement rate, top posts).
+- Sharing: users share Posts and Reels into existing Chat conversations with rich previews.
 
 ## Brand personality & voice
 
@@ -12,24 +13,26 @@
 
 ## Visual design & UX direction
 
-- Persistent bottom navigation bar (Home, Chat, Profile, Reels, Search) is part of the app shell and must remain mounted across all routes.
-- Mobile-first layout; targeted to work on Android browsers.
+- Persistent bottom navigation bar (Home, Chat, Profile, Reels, Search) must remain mounted across all routes.
+- Mobile-first layout; targeted to Android browsers.
 - Icons via lucide-react.
-- Creator Dashboard button on Profile: dark purple-to-blue neon gradient, glowing chart icon, subtitle "Views, likes and engagement insights"; placed between the statistics row and the Posts/Reels/Reposts/Tagged tabs; visible only on the logged-in user's own profile.
-- Dashboard page: stat cards, engagement-rate meter, ranked top-posts-by-views list; top-left back button uses browser history to return to the exact previous profile.
+- Creator Dashboard button on Profile: dark purple-to-blue neon gradient, glowing chart icon, subtitle "Views, likes and engagement insights"; between stats row and Posts/Reels/Reposts/Tagged tabs; owner-only.
+- Dashboard page: stat cards, engagement-rate meter, ranked top-posts-by-views list; history-based back button to exact previous profile.
+- Share bottom sheet (Posts + Reels): original thumbnail (or gradient badge for text posts), creator name, caption; user list (existing chats first) with real-time search by name/username; multi-select with checkmarks; single "Send" button; Copy Link with "Copied!" confirmation; "More options" for native share where available; loading, success (with recipient count) and error feedback.
 
 ## Decisions, constraints & rationale
 
 - Tech: Vite + React (JSX), Tailwind, React hooks, lucide-react, `@/` path alias to `src/`. No extra UI/icon packages.
-- Root cause of Reels blank-screen crash: `AudioProvider` defined but never mounted; `useSyncedVideo` called `useAudio()`, throwing "useAudio must be used inside AudioProvider" and unmounting the tree. Fixed by mounting `AudioProvider` at app root and wrapping Reels in a scoped Error Boundary.
-- Creator Dashboard: button is owner-only (shown only on logged-in user's own profile); never on other profiles.
-- Back navigation is history-based so it returns to the exact previous Profile (works regardless of entry point or which user's profile was viewed first).
-- Dashboard reads from existing posts and follower data via a new stats API; no changes to Home, Chat, Reels, Search, or other existing features.
-- Existing Profile layout (photo, cover, username, Edit Profile, statistics, tabs, bottom nav) preserved unchanged.
+- Reels crash root cause (fixed): `AudioProvider` defined but never mounted; mounted at app root; Reels wrapped in scoped Error Boundary.
+- Share bug root cause (fixed): handlers only called `navigator.share`, which is blocked/unavailable inside the preview iframe (not a top-level browsing context), silently killing taps; Home feed post cards had no working share and shared a profile link, not the post. Replaced with an in-app share sheet wired into both Reels and Home feed.
+- Sharing sends posts/reels as normal chat messages in the existing messages table (no new tables, no dummy data); auto-creates new chats for never-messaged friends.
+- Guards: duplicate sends blocked after success; unauthenticated users prompted to sign in but can still copy link.
+- Creator Dashboard design/calculations untouched; Home, Reels, Profile, Search, navigation preserved.
 
 ## Open questions & assumptions
 
-- Manual in-browser verification still pending; user to confirm both Reels render with nav intact and Creator Dashboard button/navigation behavior.
-- Whether other sections should later get their own error boundaries (not yet requested).
-- Assumption: `useAudio`/`AudioProvider` is the only unmounted-provider dependency in the app tree.
-- Assumption: existing data APIs expose enough fields (views, likes, comments) for dashboard stats; if gaps exist, stats may need backend enrichment.
+- User verification pending: Reels render with nav intact, Creator Dashboard behavior, and end-to-end share (send to a friend, message arrival) in-app and on a real Android device (native share path).
+- Whether other sections need their own error boundaries (not yet requested).
+- Assumption: `useAudio`/`AudioProvider` was the only unmounted-provider dependency.
+- Assumption: existing APIs expose enough fields (views, likes, comments) for dashboard stats; backend enrichment if gaps exist.
+- Deep-link handling of shared post/reel links (opening the link directly) not yet confirmed.
