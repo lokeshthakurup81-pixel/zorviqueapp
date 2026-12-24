@@ -7,6 +7,7 @@ import CompactFollowButton from '@/components/feed/CompactFollowButton';
 import HomeFeedVideo from '@/components/feed/HomeFeedVideo';
 import Link from '@/components/Link';
 import ReelMenu from '@/components/reels/ReelMenu';
+import ShareSheet from '@/components/share/ShareSheet';
 import { deletePost, likePost, unlikePost } from '@/lib/api/posts';
 import { recordShare, setBookmark, setRepost, type ReelEngagement } from '@/lib/api/reelActions';
 import { getErrorMessage } from '@/lib/errors';
@@ -40,6 +41,7 @@ export default function HomeFeedCard({
 }: HomeFeedCardProps) {
   const [showComments, setShowComments] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { guard, prompt } = useRequireAuth();
@@ -90,24 +92,8 @@ export default function HomeFeedCard({
     }
   }
 
-  async function handleShare() {
-    setActionError(null);
-    try {
-      if (navigator.share) await navigator.share({ title: 'ZORVIQUE', text: post.body || 'Check this out', url: profileLink });
-      else await navigator.clipboard.writeText(profileLink);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setActionError(getErrorMessage(err, "Couldn't share this post. Please try again."));
-      return;
-    }
-    onEngagementChange(post.id, { ...engagement, shareCount: engagement.shareCount + 1 });
-    if (isGuest) return;
-    try {
-      await recordShare(viewerId, post.id);
-    } catch (err) {
-      onEngagementChange(post.id, engagement);
-      setActionError(getErrorMessage(err, "Couldn't record your share."));
-    }
+  function handleShare() {
+    setShareOpen(true);
   }
 
   async function handleCopyLink() {
@@ -270,6 +256,15 @@ export default function HomeFeedCard({
 
         {actionError && <Alert>{actionError}</Alert>}
       </div>
+
+      {shareOpen && (
+        <ShareSheet
+          post={post}
+          viewerId={viewerId}
+          onClose={() => setShareOpen(false)}
+          onShared={(count) => onEngagementChange(post.id, { ...engagement, shareCount: engagement.shareCount + count })}
+        />
+      )}
 
       {menuOpen && (
         <ReelMenu

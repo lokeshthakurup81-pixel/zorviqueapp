@@ -14,6 +14,18 @@ export async function searchProfiles(term: string): Promise<ProfileSummary[]> {
   return (data ?? []) as ProfileSummary[];
 }
 
+export async function searchProfilesByTerm(term: string): Promise<ProfileSummary[]> {
+  const value = term.trim().replace(/[\\%_]/g, (char) => `\\${char}`);
+  if (!value) return [];
+  const { data, error } = await supabase
+    .from('profiles')
+    .select(SUMMARY_COLUMNS)
+    .or(`username.ilike.%${value}%,full_name.ilike.%${value}%`)
+    .limit(12);
+  if (error) throw error;
+  return (data ?? []) as ProfileSummary[];
+}
+
 async function fetchHiddenSuggestionIds(viewerId: string): Promise<string[]> {
   if (isGuestId(viewerId)) return [];
   const { data, error } = await supabase

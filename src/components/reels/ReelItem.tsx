@@ -5,9 +5,10 @@ import Link from '@/components/Link';
 import CompactFollowButton from '@/components/feed/CompactFollowButton';
 import ReelActionRail from '@/components/reels/ReelActionRail';
 import ReelMenu from '@/components/reels/ReelMenu';
+import ShareSheet from '@/components/share/ShareSheet';
 import { SoundToggle, TapToEnableSound, VideoErrorNotice } from '@/components/video/VideoAudioControls';
 import { deletePost, likePost, recordPostView, unlikePost } from '@/lib/api/posts';
-import { recordShare, setBookmark, setRepost, type ReelEngagement } from '@/lib/api/reelActions';
+import { setBookmark, setRepost, type ReelEngagement } from '@/lib/api/reelActions';
 import { getErrorMessage } from '@/lib/errors';
 import { isGuestId } from '@/lib/guest';
 import { useRequireAuth } from '@/lib/useRequireAuth';
@@ -23,7 +24,10 @@ type ReelItemProps = {
   engagement: ReelEngagement;
   following: boolean;
   active: boolean;
+  soundOn: boolean;
   onActive: (postId: string) => void;
+  onToggleSound: () => void;
+  onEnableSound: () => void;
   onUpdate: (post: Post) => void;
   onEngagementChange: (postId: string, next: ReelEngagement) => void;
   onFollowChange: (authorId: string, next: boolean) => void;
@@ -32,7 +36,7 @@ type ReelItemProps = {
 };
 
 export default function ReelItem(props: ReelItemProps) {
-  const { reel, viewerId, engagement, following, active, onActive } = props;
+  const { reel, viewerId, engagement, following, active, soundOn, onActive } = props;
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(active);
@@ -41,6 +45,7 @@ export default function ReelItem(props: ReelItemProps) {
   const { muted, toggleMuted, needsTap, failed, enableSound, retry, handleError } = useSyncedVideo(videoRef, active);
   const [burst, setBurst] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { guard, prompt } = useRequireAuth();
@@ -154,25 +159,8 @@ export default function ReelItem(props: ReelItemProps) {
     }
   }
 
-  async function handleShare() {
-    const url = reelLink();
-    setActionError(null);
-    try {
-      if (navigator.share) await navigator.share({ title: 'ZORVIQUE', text: reel.body || 'Watch this reel', url });
-      else await navigator.clipboard.writeText(url);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setActionError(getErrorMessage(err, "Couldn't share this reel. Please try again."));
-      return;
-    }
-    props.onEngagementChange(reel.id, { ...engagement, shareCount: engagement.shareCount + 1 });
-    if (isGuest) return;
-    try {
-      await recordShare(viewerId, reel.id);
-    } catch (err) {
-      props.onEngagementChange(reel.id, engagement);
-      setActionError(getErrorMessage(err, "Couldn't record your share."));
-    }
+  function handleShare() {
+    setShareOpen(true);
   }
 
   async function handleCopyLink() {
@@ -218,7 +206,14 @@ export default function ReelItem(props: ReelItemProps) {
 
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-end gap-3 bg-gradient-to-b from-black/60 to-transparent p-4 pb-12">
         <div className="flex shrink-0 items-center gap-2">
-          <SoundToggle muted={muted} onToggle={toggleMuted} />
+          <SoundToggle
+            muted={!soundOn}
+            onToggle={() => {
+              if (soundOn && !muted) toggleMuted();
+              else if (!soundOn && muted) toggleMuted();
+              props.onToggleSound();
+            }}
+          />
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -288,9 +283,27 @@ export default function ReelItem(props: ReelItemProps) {
         </div>
       )}
 
-      {needsTap && <TapToEnableSound onEnable={enableSound} />}
+      {needsTap && (
+        <TapToEnableSound
+          onEnable={() => {
+            enableSound();
+            props.onEnableSound();
+          }}
+        />
+      )}
 
       {failed && <VideoErrorNotice onRetry={retry} />}
+
+      {shareOpen && (
+        <ShareSheet
+          post={reel}
+          viewerId={viewerId}
+          onClose={() => setShareOpen(false)}
+          onShared={(count) =>
+            props.onEngagementChange(reel.id, { ...engagement, shareCount: engagement.shareCount + count })
+          }
+        />
+      )}
 
       {menuOpen && (
         <ReelMenu

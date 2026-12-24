@@ -18,13 +18,15 @@
 - Icons via lucide-react.
 - Creator Dashboard button on Profile: dark purple-to-blue neon gradient, glowing chart icon, subtitle "Views, likes and engagement insights"; between stats row and Posts/Reels/Reposts/Tagged tabs; owner-only.
 - Dashboard page: stat cards, engagement-rate meter, ranked top-posts-by-views list; history-based back button to exact previous profile.
-- Share bottom sheet (Posts + Reels): original thumbnail (or gradient badge for text posts), creator name, caption; user list (existing chats first) with real-time search by name/username; multi-select with checkmarks; single "Send" button; Copy Link with "Copied!" confirmation; "More options" for native share where available; loading, success (with recipient count) and error feedback.
+- Share bottom sheet (Posts + Reels): original thumbnail (or gradient badge for text posts), creator name, caption; user list (existing chats first) with real-time search by name/username; multi-select with checkmarks; single "Send" button; Copy Link with "Copied!" confirmation; "More options" for native share where available (fallback: copy link); loading, success (with recipient count) and error feedback.
 
 ## Decisions, constraints & rationale
 
 - Tech: Vite + React (JSX), Tailwind, React hooks, lucide-react, `@/` path alias to `src/`. No extra UI/icon packages.
 - Reels crash root cause (fixed): `AudioProvider` defined but never mounted; mounted at app root; Reels wrapped in scoped Error Boundary.
-- Share bug root cause (fixed): handlers only called `navigator.share`, which is blocked/unavailable inside the preview iframe (not a top-level browsing context), silently killing taps; Home feed post cards had no working share and shared a profile link, not the post. Replaced with an in-app share sheet wired into both Reels and Home feed.
+- Share root cause: handlers only called `navigator.share`, blocked/unavailable in the preview iframe → dead taps. Replaced with in-app share sheet wired into both Reels and Home feed.
+- Project rollback wiped the share fix once; share sheet + search helper + wiring in ReelItem/HomeFeedCard were rebuilt. Rollback risk noted — verify wiring survives version restores.
+- Rollback also desynced `ReelItem` sound props vs `ReelsPage` (would crash Reels); reconciled.
 - Sharing sends posts/reels as normal chat messages in the existing messages table (no new tables, no dummy data); auto-creates new chats for never-messaged friends.
 - Guards: duplicate sends blocked after success; unauthenticated users prompted to sign in but can still copy link.
 - Creator Dashboard design/calculations untouched; Home, Reels, Profile, Search, navigation preserved.
