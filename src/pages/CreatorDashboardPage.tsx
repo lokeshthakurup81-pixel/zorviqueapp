@@ -9,15 +9,17 @@ import { getErrorMessage } from '@/lib/errors';
 import { navigate } from '@/lib/navigation';
 import { useAsyncData } from '@/lib/useAsyncData';
 import type { PublicProfile } from '@/lib/types';
-import type { CreatorPostStat } from '@/lib/api/creatorDashboard';
+import type { CreatorPostStat, CreatorStats } from '@/lib/api/creatorDashboard';
 
 type DashboardData = {
   profile: PublicProfile | null;
-  stats: Awaited<ReturnType<typeof fetchCreatorStats>>;
+  stats: CreatorStats | null;
 };
 
 async function loadDashboard(username: string): Promise<DashboardData> {
-  const [profile, stats] = await Promise.all([fetchProfileByUsername(username), fetchCreatorStats(username)]);
+  const profile = await fetchProfileByUsername(username);
+  // Stats queries filter on the profile's UUID, not the username string.
+  const stats = profile ? await fetchCreatorStats(profile.id) : null;
   return { profile, stats };
 }
 
@@ -42,6 +44,15 @@ export default function CreatorDashboardPage({ username }: CreatorDashboardPageP
         <Button variant="secondary" onClick={page.reload}>
           Try again
         </Button>
+      </div>
+    );
+  }
+
+  if (!page.data?.stats) {
+    return (
+      <div className="card p-10 text-center">
+        <p className="text-lg font-semibold text-white">Profile not found</p>
+        <p className="mt-2 text-sm text-ink-300">We could not find dashboard data for @{username}.</p>
       </div>
     );
   }
