@@ -16,11 +16,11 @@ export default function BrandMark({ to = '/' }: { to?: string }) {
         group-hover:scale-110"
       />
 
-     <img
+   <img
   src="/zorvique-crowned-z-logo.png"
   alt="ZORVIQUE Royal Crown Z Logo"
-  className="h-11 w-11 object-contain drop-shadow-[0_0_12px_rgba(0,150,255,0.7)]"
-/> 
+  className="h-11 w-11 object-contain"
+/>
         ZORVIQUE
       </span>
     </Link>
