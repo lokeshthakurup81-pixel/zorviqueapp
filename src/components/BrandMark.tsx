@@ -20,3 +20,4 @@ font-bold tracking-[0.2em] text-
 white">ZORVIQUE</span>
 </Link>
 )；
+}
